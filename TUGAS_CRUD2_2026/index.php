@@ -1,70 +1,47 @@
 <?php
-include 'koneksi.php';
-
-// Proses Tambah Data
-if (isset($_POST['tambah'])) {
-    $nisn  = $_POST['nisn'];
-    $nama  = $_POST['nama'];
-    $kelas = $_POST['kelas'];
-
-    $query = "INSERT INTO `crud_sederhana` (nisn, nama, kelas) VALUES ('$nisn', '$nama', '$kelas')";
-    mysqli_query($koneksi, $query);
-
-    header("Location: index.php");
-    exit();
+session_start();
+if ($_SESSION['status'] != "login") {
+    header("location: login.php");
 }
+include 'koneksi.php';
 ?>
-
 <!DOCTYPE html>
-<html lang="id">
+<html>
 <head>
-    <meta charset="UTF-8">
-    <title>CRUD Sederhana</title>
-    <style>
-        body { font-family: Arial, sans-serif; margin: 20px; }
-        table { border-collapse: collapse; width: 100%; margin-top: 20px; }
-        table, th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
-        th { background-color: #f2f2f2; }
-        form { margin-bottom: 20px; }
-        input[type="text"] { padding: 5px; margin-right: 10px; }
-        button { padding: 5px 10px; cursor: pointer; }
-    </style>
+    <title>Data Siswa</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-
-    <h2>Tambah Data Siswa</h2>
-    <form action="" method="POST">
-        <input type="text" name="nisn" placeholder="NISN" required>
-        <input type="text" name="nama" placeholder="Nama" required>
-        <input type="text" name="kelas" placeholder="Kelas" required>
-        <button type="submit" name="tambah">Tambah</button>
-    </form>
-
-    <hr>
-
-    <h2>Daftar Siswa</h2>
-    <table>
-        <tr>
-            <th>NISN</th>
-            <th>Nama</th>
-            <th>Kelas</th>
-            <th>Aksi</th>
-        </tr>
-        <?php
-        $data = mysqli_query($koneksi, "SELECT * FROM `crud_sederhana`");
-        while ($row = mysqli_fetch_assoc($data)) {
-        ?>
-        <tr>
-            <td><?= $row['nisn']; ?></td>
-            <td><?= $row['nama']; ?></td>
-            <td><?= $row['kelas']; ?></td>
-            <td>
-                <a href="edit.php?nisn=<?= $row['nisn']; ?>">Edit</a> | 
-                <a href="hapus.php?nisn=<?= $row['nisn']; ?>" onclick="return confirm('Yakin ingin menghapus data ini?')">Hapus</a>
-            </td>
-        </tr>
-        <?php } ?>
-    </table>
-
+    <div class="container">
+        <h2>Data Siswa</h2>
+        <p>Halo, <?php echo $_SESSION['username']; ?>! <a href="logout.php" class="btn-abu">Logout</a></p>
+        
+        <a href="tambah.php">+ Tambah Data</a>
+        
+        <table>
+            <tr>
+                <th>NISN</th>
+                <th>Nama</th>
+                <th>Kelas</th>
+                <th>Aksi</th>
+            </tr>
+            <?php
+            $data = mysqli_query($koneksi, "SELECT * FROM siswa");
+            while ($d = mysqli_fetch_array($data)) {
+                ?>
+                <tr>
+                    <td><?php echo $d['nisn']; ?></td>
+                    <td><?php echo $d['nama']; ?></td>
+                    <td><?php echo $d['kelas']; ?></td>
+                    <td>
+                        <a href="edit.php?nisn=<?php echo $d['nisn']; ?>">Edit</a>
+                        <a href="hapus.php?nisn=<?php echo $d['nisn']; ?>" class="btn-merah" onclick="return confirm('Yakin mau hapus?')">Hapus</a>
+                    </td>
+                </tr>
+                <?php
+            }
+            ?>
+        </table>
+    </div>
 </body>
 </html>

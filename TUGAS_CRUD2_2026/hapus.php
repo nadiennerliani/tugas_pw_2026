@@ -1,11 +1,11 @@
 <?php
+session_start();
+if ($_SESSION['status'] != "login") {
+    header("location: login.php");
+}
 include 'koneksi.php';
 
-if (isset($_GET['nisn'])) {
-    $nisn = $_GET['nisn'];
-    mysqli_query($koneksi, "DELETE FROM `crud_sederhana` WHERE nisn='$nisn'");
-}
-
-header("Location: index.php");
-exit();
+$nisn = $_GET['nisn'];
+mysqli_query($koneksi, "DELETE FROM siswa WHERE nisn='$nisn'");
+header("location: index.php");
 ?>
